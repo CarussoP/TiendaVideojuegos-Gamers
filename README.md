@@ -22,6 +22,7 @@ Política Cursor: `@branch-checkpoint-policy`.
 | `0.1.0-20260815T175153Z` | `main` | Backup inicial: MVC + Command/OCP; Hibernate XML; persistencia en beans |
 | `0.2.0-20260912T174933Z` | `refactor/isp-dao` | Antes de ISP + DAO; API Ofertas; JOIN FETCH |
 | `0.3.0-20261017T173923Z` | `checkpoint/0.3.0-mvc-dao-isp-jpa` | MVC + Command/OCP + DAO + ISP + JPA |
+| `0.4.0-20261205T173424Z` | `checkpoint/0.4.0-spring-framework-templates` | Spring Framework (sprint 1) + Spring Templates (sprint 1.1) |
 
 ## Estado en `main` (resumen `0.1.0`)
 

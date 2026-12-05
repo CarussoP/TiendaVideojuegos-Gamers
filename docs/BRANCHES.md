@@ -10,6 +10,7 @@ Política: ver regla Cursor `branch-checkpoint-policy`.
 | `0.1.0-20260815T175153Z` | `main` (respaldo inicial) | `2026-08-15T17:51:53Z` | Backup inicial: MVC + Command/OCP; Hibernate XML; persistencia en beans |
 | `0.2.0-20260912T174933Z` | `refactor/isp-dao` | `2026-09-12T17:49:33Z` | Checkpoint **antes** de ISP + DAO; API Ofertas; JOIN FETCH |
 | `0.3.0-20261017T173923Z` | `checkpoint/0.3.0-mvc-dao-isp-jpa` | `2026-10-17T17:39:23Z` | MVC + Command/OCP + **DAO** + **ISP** + **JPA** (EntityManager, `persistence.xml`) |
+| `0.4.0-20261205T173424Z` | `checkpoint/0.4.0-spring-framework-templates` | `2026-12-05T17:34:24Z` | Sprint 1 **Spring Framework** + sprint 1.1 **Spring Templates** (`DaoTemplate`, `HibernateTemplate`, `RestTemplate`, `JmsTemplate`) |
 
 ## Cómo agregar una fila
 
