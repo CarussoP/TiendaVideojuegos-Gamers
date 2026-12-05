@@ -1,0 +1,69 @@
+---
+description: Genera el reporte de cambios del sprint en docs/sprint. Invocar como @doc-cambios indicando antes el numero de sprint.
+alwaysApply: false
+---
+
+# @doc-cambios
+
+Al invocarse, crea **un MD nuevo** con el reporte de la implementacion actual. No edites reportes anteriores. No hagas commit salvo que el usuario lo pida.
+
+## Precondiciones
+
+1. El usuario debe indicar el **numero de sprint** antes de invocar. Si falta, pide el numero y detente. No lo inventes.
+2. Identifica la **tecnologia implementada** a partir del trabajo del sprint (ej. `SpringFramework`). Usa PascalCase, sin espacios ni acentos.
+3. Crea `docs/sprint/` si no existe.
+4. Nombre del archivo:
+
+```text
+docs/sprint/sprint_<N>_<Tecnologia>_<timestamp>.md
+```
+
+- `<N>`: numero de sprint indicado por el usuario
+- `<Tecnologia>`: tecnologia implementada
+- `<timestamp>`: UTC `YYYYMMDDTHHMMSSZ`
+
+Ejemplo: `docs/sprint/sprint_1_SpringFramework_20261205T164600Z.md`
+
+## Fuente del diff
+
+Compara la version anterior con el estado actual del proyecto:
+
+1. Estado anterior: `git show HEAD:<ruta>` (o el commit base del sprint si el usuario lo indica).
+2. Estado actual: el archivo en el working tree.
+3. Diff real: `git diff HEAD -- <ruta>` para archivos modificados; `git diff HEAD -- <ruta>` / contenido completo para archivos nuevos; contenido anterior para archivos eliminados.
+4. No inventes diffs. Si no hay git, dilo en el MD y usa la mejor evidencia disponible (copia previa, checkpoint).
+
+Incluye clases, interfaces, configs y recursos que cambiaron por la implementacion (`.java`, `pom.xml`, `web.xml`, `*.cfg.xml`, rules relevantes). Omite ruido (`target/`, binarios).
+
+## Contenido obligatorio del MD
+
+Escribe en espanol, con estas secciones en este orden:
+
+### 1. Objetivo de la implementacion
+
+Que problema resolvia el cambio y que se buscaba lograr en este sprint.
+
+### 2. Clases modificadas
+
+Lista completa, agrupada si ayuda (modificadas, nuevas, eliminadas). Una linea por archivo con su rol.
+
+### 3. Diff: version anterior vs implementacion nueva
+
+Por cada archivo del listado:
+
+- encabezado con la ruta
+- bloque diff real (unified) o, si es demasiado grande, el diff por fragmentos relevantes **sin omitir** cambios de comportamiento
+- archivos nuevos: marcar como alta y mostrar el contenido
+- archivos eliminados: marcar como baja y mostrar lo que se quito
+
+### 4. Ganancia por clase modificada
+
+Para cada clase/archivo del listado, resume que se gano o que ventaja concreta aporta ese cambio. Si un archivo es solo configuracion, explica el beneficio operativo.
+
+### 5. Resumen global del proyecto
+
+Que se espera mejorar en el proyecto completo con estos cambios: mantenibilidad, inyeccion de dependencias, transacciones, arranque, pruebas, despliegue, etc.
+
+## Cierre
+
+Al terminar, responde con la ruta del MD creado. No reescribas el reporte completo en el chat salvo que el usuario lo pida.

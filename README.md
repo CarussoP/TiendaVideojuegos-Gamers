@@ -4,101 +4,91 @@ Aplicación web Java EE para gestionar el catálogo, proveedores, plataformas y 
 
 | Campo | Valor |
 |-------|--------|
-| **Versión** | `0.1.0-20260815T175153Z` |
-| **Timestamp de respaldo** | `2026-08-15T17:51:53Z` |
+| **Versión** | `0.4.0-20261205T173424Z` |
+| **Última actualización** | `2026-12-05T17:34:24Z` |
+| **Branch** | `checkpoint/0.4.0-spring-framework-templates` |
 | **Artifact** | `TiendaVideojuegos` (WAR) |
-| **Lenguaje** | Java 16 |
+| **Lenguaje** | Java 11 |
 | **Empaquetado** | Maven WAR |
-| **Rol de `main`** | Respaldo inicial `0.1.0` + **registro general** de checkpoints (sin merge de snapshots) |
 
-## Registro de checkpoints (branches)
+## Checkpoint Git
 
-Las demás branches son **snapshots** de la refactorización continua: **no** se hace merge ni Pull Request hacia `main`.  
-Inventario canónico: [docs/BRANCHES.md](docs/BRANCHES.md).  
-Política Cursor: `@branch-checkpoint-policy`.
+Cada branch de checkpoint **congela** el estado del proyecto. No se hace merge ni Pull Request hacia `main`.
 
-| Versión | Branch | Qué congela |
-|---------|--------|-------------|
-| `0.1.0-20260815T175153Z` | `main` | Backup inicial: MVC + Command/OCP; Hibernate XML; persistencia en beans |
-| `0.2.0-20260912T174933Z` | `refactor/isp-dao` | Antes de ISP + DAO; API Ofertas; JOIN FETCH |
-| `0.3.0-20261017T173923Z` | `checkpoint/0.3.0-mvc-dao-isp-jpa` | MVC + Command/OCP + DAO + ISP + JPA |
+| Versión | Branch | Congela |
+|---------|--------|---------|
+| `0.1.0` | `main` | Respaldo inicial |
+| `0.2.0` | `refactor/isp-dao` | Antes de ISP + DAO |
+| `0.3.0` | `checkpoint/0.3.0-mvc-dao-isp-jpa` | MVC + Command/OCP + DAO + ISP + JPA |
+| `0.4.0` | `checkpoint/0.4.0-spring-framework-templates` | Spring Framework (sprint 1) + Spring Templates (sprint 1.1) |
 
-## Estado en `main` (resumen `0.1.0`)
+## Patrones implementados (`0.4.0`)
 
-- Arquitectura MVC con patrón **Command** (`Accion` + controladores por dominio)
-- Persistencia con **Hibernate 5** sobre **MySQL** (`gamers`)
-- Vistas **JSP** + Bootstrap 5.2
-- **Modo oscuro** conmutable (slider en la barra superior; preferencia en `localStorage`)
-- Branding "Gamers" con icono de control en el navbar
+- **MVC** — controladores + acciones + JSP
+- **Command** + **OCP** — `Accion` resuelta por nombre de clase; el bean sale de Spring
+- **IoC / DI** — `AppConfig`, `@Component`, `@Service`, `@Repository`
+- **Transacciones declarativas** — `@Transactional` + `HibernateTransactionManager`
+- **Repository** + **DaoTemplate** — CRUD DRY sobre `HibernateTemplate`
+- **Spring Templates** — `HibernateTemplate`, `RestTemplate`, `JmsTemplate`
+- **API JSON de lectura** — `GET /api/ofertas`
+
+## Estado actual (resumen)
+
+- Hibernate 5 con mapeos XML; `SessionFactory` y conexión en Spring
+- UI JSP + Bootstrap 5.2 + modo oscuro + branding "Gamers"
+- Open Session in View para asociaciones lazy en el JSP
+- Eventos JMS de escritura en la cola `tienda.eventos` (broker embebido)
 
 ## Módulos
 
 | Módulo | Extensión URL | Función |
 |--------|---------------|---------|
-| Ofertas / Videojuegos | `*.do` | CRUD de ofertas (precio compra/venta, stock por proveedor) |
-| Regla de decisión | `BuscarProveedoresParaSurtir.do` | Buscar proveedores para surtir |
-| Proveedores | `*.pro` | CRUD de catálogo de proveedores |
-| Plataformas | `*.pla` | CRUD de plataformas/consolas |
+| Ofertas / Videojuegos | `*.do` | CRUD de ofertas |
+| Regla de decisión | `BuscarProveedoresParaSurtir.do` | Proveedores que pueden surtir |
+| Proveedores | `*.pro` | CRUD de catálogo |
+| Plataformas | `*.pla` | CRUD de plataformas |
 | Asignaciones | `*.asig` | Relación proveedor–plataforma |
+| API ofertas | `GET /api/ofertas` | Listado JSON para `RestTemplate` |
 
 ## Stack técnico
 
 - Java Servlet API 4 / JSP / JSTL
+- Spring Framework 5.3.39
 - Hibernate 5.6 + MySQL Connector 8
+- ActiveMQ Classic 5.18.7 (embebido)
+- Gson 2.10.1
 - Log4j2
 - Bootstrap 5.2 (CDN)
 - Maven (`packaging: war`)
 
-## Estructura del repositorio
+## Documentación de esta branch
 
-```
-VideojuegosRefactorized/
-├── VERSION
-├── README.md
-├── docs/
-│   ├── BRANCHES.md          # registro general de checkpoints (en main)
-│   └── ESTADO_ACTUAL.md     # detalle del estado congelado en esta branch
-├── .cursor/rules/
-│   └── branch-checkpoint-policy.mdc
-└── TiendaVideojuegos/
-    ├── pom.xml
-    └── src/main/
-        ├── java/          # Beans, Acciones, Controladores, Hibernate
-        └── webapp/        # JSP, CSS/JS de tema, web.xml
-```
+- [docs/ESTADO_ACTUAL.md](docs/ESTADO_ACTUAL.md) — estado congelado y diff vs `0.3.0`
+- [TiendaVideojuegos/docs/IMPLEMENTACION_HASTA_SPRINT_1.1.md](TiendaVideojuegos/docs/IMPLEMENTACION_HASTA_SPRINT_1.1.md) — implementación hasta el sprint 1.1
+- [TiendaVideojuegos/docs/IMPLEMENTACION_SPRING.md](TiendaVideojuegos/docs/IMPLEMENTACION_SPRING.md) — sprint 1
+- [TiendaVideojuegos/docs/sprint/sprint_1_SpringFramework_20261205T164820Z.md](TiendaVideojuegos/docs/sprint/sprint_1_SpringFramework_20261205T164820Z.md) — reporte sprint 1
+- [TiendaVideojuegos/docs/sprint/sprint_1.1_SpringTemplates_20261205T170808Z.md](TiendaVideojuegos/docs/sprint/sprint_1.1_SpringTemplates_20261205T170808Z.md) — reporte sprint 1.1
 
 ## Requisitos para ejecutar
 
-1. JDK 16+
+1. JDK 11+
 2. Maven 3.x
-3. Servidor de aplicaciones / contenedor servlet (p. ej. Tomcat) compatible con Servlet 4
-4. MySQL con base de datos `gamers` (ver `hibernate.cfg.xml`)
+3. Tomcat 9 (Servlet 4 / `javax`)
+4. MySQL con base de datos `gamers`
 
 ### Configuración de BD
 
-Archivo: `TiendaVideojuegos/src/main/java/hibernate.cfg.xml`
+La conexión vive en `TiendaVideojuegos/src/main/java/mx/com/cursodia/javaEE2022/config/AppConfig.java`:
 
-- URL por defecto: `jdbc:mysql://localhost/gamers?serverTimezone=UTC`
-- Usuario por defecto: `root`
+- URL: `jdbc:mysql://localhost/gamers?serverTimezone=UTC`
+- Usuario: `root`
 
-Ajusta usuario/contraseña según tu entorno local antes de desplegar.
+Ajusta usuario y contraseña según el entorno local.
 
 ### Build y despliegue
 
 ```bash
 cd TiendaVideojuegos
 mvn clean package
-# Desplegar el WAR generado en target/ en tu contenedor servlet
+# Desplegar el WAR generado en target/ en Tomcat 9
 ```
-
-## UI reciente
-
-- Navbar compartido (`common/nav.jsp`) con enlaces a todos los módulos
-- Toggle **Modo oscuro** (`css/theme.css`, `js/theme.js`)
-- Fondo y tipografía adaptados a tablas y formularios en tema oscuro
-
-## Documentación adicional
-
-- [docs/BRANCHES.md](docs/BRANCHES.md) — registro general de todas las branches/checkpoints
-- [docs/ESTADO_ACTUAL.md](docs/ESTADO_ACTUAL.md) — detalle del estado congelado en **esta** branch (`0.1.0` en `main`)
-- Regla Cursor `@branch-checkpoint-policy` — política de snapshots (sin merge a `main`)

@@ -8,6 +8,9 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import org.springframework.web.context.WebApplicationContext;
+import org.springframework.web.context.support.WebApplicationContextUtils;
+
 import mx.com.cursodia.javaEE2022.acciones.Accion;
 import mx.com.cursodia.javaEE2022.acciones.AccionException;
 import mx.com.cursodia.javaEE2022.acciones.asignaciones.AccionAsignaciones;
@@ -35,7 +38,8 @@ public class ControladorAsignaciones extends HttpServlet
 	{
 		try
 		{
-			Accion accion = AccionAsignaciones.getAccion(request.getServletPath());
+			WebApplicationContext contexto = WebApplicationContextUtils.getRequiredWebApplicationContext(getServletContext());
+			Accion accion = AccionAsignaciones.getAccion(request.getServletPath(), contexto);
 			RequestDispatcher despachador = request.getRequestDispatcher(accion.ejecutar(request, response));
 			despachador.forward(request, response);
 		}

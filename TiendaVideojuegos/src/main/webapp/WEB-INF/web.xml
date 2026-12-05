@@ -1,6 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <web-app xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://xmlns.jcp.org/xml/ns/javaee" xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-app_3_1.xsd" version="3.1">
   <display-name>TiendaVideojuegos</display-name>
+
+  <context-param>
+    <param-name>contextClass</param-name>
+    <param-value>org.springframework.web.context.support.AnnotationConfigWebApplicationContext</param-value>
+  </context-param>
+  <context-param>
+    <param-name>contextConfigLocation</param-name>
+    <param-value>mx.com.cursodia.javaEE2022.config.AppConfig</param-value>
+  </context-param>
+  <listener>
+    <listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>
+  </listener>
+
+  <!-- Mantiene la sesion de Hibernate abierta hasta que el JSP termina de renderizar asociaciones lazy. -->
+  <filter>
+    <filter-name>openSessionInView</filter-name>
+    <filter-class>org.springframework.orm.hibernate5.support.OpenSessionInViewFilter</filter-class>
+  </filter>
+  <filter-mapping>
+    <filter-name>openSessionInView</filter-name>
+    <url-pattern>/*</url-pattern>
+  </filter-mapping>
+
     <error-page>
   		<exception-type>java.lang.RuntimeException</exception-type>
   		<location>/Error.jsp</location>
@@ -48,5 +71,15 @@
   <servlet-mapping>
   	<servlet-name>ControladorAsignaciones</servlet-name>
   	<url-pattern>*.asig</url-pattern>
+  </servlet-mapping>
+
+  <!-- API JSON de ofertas. RestTemplate la consume desde OfertasRestCliente. -->
+  <servlet>
+  	<servlet-name>OfertasApiServlet</servlet-name>
+  	<servlet-class>mx.com.cursodia.javaEE2022.api.ofertas.OfertasApiServlet</servlet-class>
+  </servlet>
+  <servlet-mapping>
+  	<servlet-name>OfertasApiServlet</servlet-name>
+  	<url-pattern>/api/ofertas</url-pattern>
   </servlet-mapping>
 </web-app>

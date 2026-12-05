@@ -1,17 +1,11 @@
 package mx.com.cursodia.javaEE2022.Beans;
 
-import java.util.List;
-
-import org.hibernate.Session;
-import org.hibernate.Transaction;
-
-import mx.com.cursodia.javaEE2022.DataBaseH.DataBaseException;
-import mx.com.cursodia.javaEE2022.DataBaseH.HibernateHelper;
-
 /**
  * Catalogo de proveedores. Mapea la tabla cat_proveedores.
  * (Antes mapeaba la tabla plana "proveedores" via JDBC; migrado a Hibernate
  * al escalar al esquema de 5 tablas.)
+ *
+ * La persistencia vive en ProveedorRepositorio / ProveedorServicio.
  */
 public class Proveedor
 {
@@ -45,104 +39,6 @@ public class Proveedor
 
 	public String getCat_prov_direccion() { return cat_prov_direccion; }
 	public void setCat_prov_direccion(String cat_prov_direccion) { this.cat_prov_direccion = cat_prov_direccion; }
-
-	@SuppressWarnings("unchecked")
-	public static List<Proveedor> buscarTodos() throws DataBaseException
-	{
-		Session session = HibernateHelper.getSessionFactory().openSession();
-		try
-		{
-			return session.createQuery("FROM Proveedor ORDER BY cat_prov_nombre").list();
-		}
-		catch(Exception e)
-		{
-			throw new DataBaseException("Error al listar proveedores", e);
-		}
-		finally
-		{
-			session.close();
-		}
-	}
-
-	public static Proveedor buscarPorId(int id) throws DataBaseException
-	{
-		Session session = HibernateHelper.getSessionFactory().openSession();
-		try
-		{
-			return session.get(Proveedor.class, id);
-		}
-		catch(Exception e)
-		{
-			throw new DataBaseException("Error al buscar el proveedor " + id, e);
-		}
-		finally
-		{
-			session.close();
-		}
-	}
-
-	public static void insertar(Proveedor proveedor) throws DataBaseException
-	{
-		Session session = HibernateHelper.getSessionFactory().openSession();
-		Transaction transaction = session.beginTransaction();
-		try
-		{
-			session.persist(proveedor);
-			transaction.commit();
-		}
-		catch(Exception e)
-		{
-			transaction.rollback();
-			throw new DataBaseException("Error al insertar el proveedor", e);
-		}
-		finally
-		{
-			session.close();
-		}
-	}
-
-	public static void actualizar(Proveedor proveedor) throws DataBaseException
-	{
-		Session session = HibernateHelper.getSessionFactory().openSession();
-		Transaction transaction = session.beginTransaction();
-		try
-		{
-			session.merge(proveedor);
-			transaction.commit();
-		}
-		catch(Exception e)
-		{
-			transaction.rollback();
-			throw new DataBaseException("Error al actualizar el proveedor " + proveedor.getCat_prov_id(), e);
-		}
-		finally
-		{
-			session.close();
-		}
-	}
-
-	public static boolean borrar(int id) throws DataBaseException
-	{
-		Session session = HibernateHelper.getSessionFactory().openSession();
-		Transaction transaction = session.beginTransaction();
-		try
-		{
-			Proveedor p = session.get(Proveedor.class, id);
-			if(p == null) { transaction.rollback(); return false; }
-			session.remove(p);
-			transaction.commit();
-			return true;
-		}
-		catch(Exception e)
-		{
-			transaction.rollback();
-			throw new DataBaseException("Error al borrar el proveedor " + id, e);
-		}
-		finally
-		{
-			session.close();
-		}
-	}
 
 	@Override
 	public String toString()

@@ -1,8 +1,8 @@
 package mx.com.cursodia.javaEE2022.acciones;
 
 /**
- * Se lanza cuando el mecanismo de reflection de {@link Accion} no logra
- * resolver o instanciar la clase de accion correspondiente a una URL.
+ * Se lanza cuando {@link Accion} no logra resolver en el contenedor de Spring
+ * la clase de accion correspondiente a una URL.
  */
 public class AccionException extends Exception
 {

@@ -1,148 +1,143 @@
 # Estado actual del proyecto — Tienda Videojuegos "Gamers"
 
-**Versión:** `0.1.0-20260815T175153Z`  
-**Fecha/hora del respaldo (UTC):** `2026-08-15 17:51:53 UTC`  
-**Branch:** `main` (respaldo inicial)  
+**Versión:** `0.4.0-20261205T173424Z`  
+**Última actualización (UTC):** `2026-12-05T17:34:24Z`  
+**Branch de checkpoint:** `checkpoint/0.4.0-spring-framework-templates`  
 **Formato de versión:** `MAJOR.MINOR.PATCH-YYYYMMDDTHHMMSSZ`
 
-> Registro de **todas** las branches/checkpoints: [BRANCHES.md](BRANCHES.md).  
-> Los snapshots posteriores viven en sus propias branches y **no** se fusionan a `main`.
+> Esta branch **congela** el estado del proyecto al cerrar los sprints **1 (Spring Framework)** y **1.1 (Spring Templates)**.  
+> Inventario general de checkpoints: `docs/BRANCHES.md` en `main`.
 
 ---
 
 ## 1. Qué es este proyecto
 
-Aplicación web de **back-office** para una tienda de videojuegos llamada **Gamers**. No es un videojuego: administra catálogos, proveedores, plataformas, asignaciones proveedor–plataforma y **ofertas** (quién vende un título, a qué precios y con qué stock).
+Aplicación web de **back-office** para una tienda de videojuegos llamada **Gamers**. Administra catálogos, proveedores, plataformas, asignaciones proveedor–plataforma y **ofertas**.
 
-Origen académico: curso **Java EE 2022** (`mx.com.cursodia.javaEE2022`), con refactorización posterior (módulos por dominio, OCP en resolución de acciones, catálogo separado de ofertas).
+Origen académico: curso **Java EE 2022** (`mx.com.cursodia.javaEE2022`).
 
 ---
 
-## 2. Versión de este respaldo
+## 2. Historial de versiones / branches de checkpoint
+
+| Versión | Branch | Qué congela |
+|---------|--------|-------------|
+| `0.1.0-20260815T175153Z` | `main` | Respaldo inicial (Hibernate XML, persistencia en beans) |
+| `0.2.0-20260912T174933Z` | `refactor/isp-dao` | Checkpoint **antes** de ISP + DAO |
+| `0.3.0-20261017T173923Z` | `checkpoint/0.3.0-mvc-dao-isp-jpa` | MVC + Command/OCP + DAO + ISP + JPA |
+| `0.4.0-20261205T173424Z` | `checkpoint/0.4.0-spring-framework-templates` | Spring Framework (sprint 1) + Spring Templates (sprint 1.1) |
 
 | Concepto | Valor |
 |----------|--------|
-| Versión semántica + timestamp | `0.1.0-20260815T175153Z` |
-| Archivo de versión | [`VERSION`](../VERSION) en la raíz del repo |
-| Significado | Primera versión documentada/respaldada en GitHub (`0.1.0`) en el instante UTC indicado |
+| Versión anterior | `0.3.0-20261017T173923Z` |
+| Versión actual | `0.4.0-20261205T173424Z` |
+| Archivo de versión | [`VERSION`](../VERSION) |
 
 ---
 
-## 3. Arquitectura
+## 3. Diff vs versión anterior (`0.3.0`)
 
-### Patrón general
+Comparación: `checkpoint/0.3.0-mvc-dao-isp-jpa` → estado actual de esta branch.
+
+### Qué se retira respecto de 0.3.0
+
+| Pieza 0.3.0 | Motivo en 0.4.0 |
+|-------------|-----------------|
+| JPA (`@Entity`, `persistence.xml`, `JpaHelper`) | Persistencia vuelve a Hibernate XML; el `SessionFactory` lo crea Spring |
+| `dao.interfaces` + `dao.jpa` + `DaoFactory` | El acceso a datos pasa a repositorios Spring + `DaoTemplate` |
+| API JSON completa de Ofertas (`OfertaDtoMapper`, CORS, CRUD REST) | Queda un `GET /api/ofertas` para que `RestTemplate` tenga destino |
+
+### Qué entra respecto de 0.3.0
+
+| Pieza 0.4.0 | Rol |
+|-------------|-----|
+| Spring 5.3.39 | Contenedor, web, ORM, JDBC, TX, JMS |
+| `AppConfig` | DataSource, SessionFactory, plantillas, transacciones |
+| Acciones `@Component` | El resolver pide el bean; deja `Class.newInstance()` |
+| Servicios `@Transactional` | Frontera de caso de uso y `DataBaseException` |
+| `DaoTemplate` + `HibernateTemplate` | CRUD DRY |
+| `RestTemplate` + `RestPlantilla` | HTTP saliente DRY |
+| `JmsTemplate` + broker `vm://tienda-broker` | Eventos de escritura DRY |
+| Java 11 | Compatible con Tomcat 9 |
+| Docs de sprint en `TiendaVideojuegos/docs/` | Reportes 1 y 1.1 |
+
+La documentacion narrativa de esos sprints esta en [`TiendaVideojuegos/docs/IMPLEMENTACION_HASTA_SPRINT_1.1.md`](../TiendaVideojuegos/docs/IMPLEMENTACION_HASTA_SPRINT_1.1.md).
+
+---
+
+## 4. Patrones e implementaciones en esta versión
+
+| Patrón / principio | Dónde vive | Rol |
+|--------------------|------------|-----|
+| **MVC** | `controlador/` + `acciones/` + JSP | Presentación / control / datos |
+| **Command** + **OCP** | `Accion.resolver` + `{Tipo}Accion` | URL → acción; acción nueva no toca el controlador |
+| **IoC / DI** | `AppConfig` + constructores | Spring crea acciones, servicios y repositorios |
+| **Service layer** | `servicio.*` | Casos de uso y transacciones |
+| **Repository** | `repositorio.*` | Persistencia fuera de los beans |
+| **Template Method (Spring Templates)** | `HibernateTemplate`, `RestTemplate`, `JmsTemplate` | Boilerplate de sesión, HTTP y JMS en un sitio |
+| **DAO Template** | `DaoTemplate<T>` | CRUD genérico |
+| **Open Session in View** | `OpenSessionInViewFilter` | Lazy en el JSP |
+| **DTO JSON** | `OfertaJson` | Contrato REST sin exponer el grafo lazy |
+
+### Arquitectura vigente
 
 ```
 Navegador (JSP + Bootstrap)
         │
         ▼
 Controlador (Servlet por dominio)
-        │  resuelve Accion por reflection (OCP)
+        │  Accion desde ApplicationContext
         ▼
-Accion concreta (Command)
+Accion concreta (@Component)
         │
         ▼
-Beans / Hibernate / MySQL
+Servicio (@Transactional)
         │
         ▼
-Forward a JSP de respuesta
+Repositorio (DaoTemplate / HibernateTemplate)
+        │
+        ▼
+Hibernate XML + MySQL (gamers)
 ```
 
-### Dominios y controladores
-
-| Dominio | Controlador | Mapping | Acciones típicas |
-|---------|-------------|---------|------------------|
-| Videojuegos / ofertas | `ControladorVideojuegos` | `*.do` | Mostrar, insertar, editar, borrar, filtrar, buscar proveedores |
-| Proveedores | `ControladorProveedores` | `*.pro` | CRUD + formularios |
-| Plataformas | `ControladorPlataformas` | `*.pla` | CRUD + formularios |
-| Asignaciones | `ControladorAsignaciones` | `*.asig` | Mostrar, insertar, borrar |
-
-La clase base `Accion` resuelve por reflection la clase `{Tipo}Accion` dentro del paquete del dominio, de modo que agregar una acción no exige tocar el controlador (Open/Closed).
-
-### Modelo de datos (beans)
-
-| Bean | Rol |
-|------|-----|
-| `VideojuegoCatalogo` | Título del catálogo (juego + plataforma) |
-| `Videojuego` | Oferta de un proveedor sobre un título (precios, cantidad) |
-| `Proveedor` | Proveedor |
-| `Plataforma` | Plataforma / consola |
-| `ProveedorPlataforma` | Asignación proveedor ↔ plataforma |
-
-Mapeos XML Hibernate junto a cada bean; configuración en `hibernate.cfg.xml`.
+`GET /api/ofertas` sirve JSON. `OfertasRestCliente` lo consume con `RestTemplate`. Cada escritura de `DaoTemplate` publica en la cola `tienda.eventos`.
 
 ---
 
-## 4. Capa de presentación (estado UI)
-
-### Vistas JSP
-
-- `index.jsp` — home
-- `videojuegos/` — listado, formulario, buscar proveedores
-- `proveedores/` — listado y formulario
-- `plataformas/` — listado y formulario
-- `asignaciones/` — listado y formulario
-- `Error.jsp` — página de error (incluye navbar)
-- `common/nav.jsp` — navbar + Bootstrap + tema
-
-### Tema claro / oscuro (implementado)
-
-- Slider **Modo oscuro** en la esquina superior derecha del navbar
-- Preferencia persistida en `localStorage` (`gamers-theme`)
-- Estilos: `webapp/css/theme.css`
-- Script: `webapp/js/theme.js`
-- Aplica a todas las vistas que incluyen `nav.jsp`
-
-### Branding
-
-- Marca **Gamers** en el navbar
-- Icono de control (CDN Flaticon) debajo del nombre
-
----
-
-## 5. Dependencias principales (`pom.xml`)
+## 5. Dependencias principales
 
 | Librería | Versión |
 |----------|---------|
-| mysql-connector-java | 8.0.31 |
+| Spring Framework | 5.3.39 |
 | hibernate-core | 5.6.15.Final |
+| mysql-connector-java | 8.0.31 |
+| ActiveMQ Classic | 5.18.7 |
+| Gson | 2.10.1 |
 | log4j-core | 2.17.1 |
-| jstl | 1.2 |
 | javax.servlet-api | 4.0.1 (provided) |
-| jaxb-api / jaxb-runtime | 2.3.x |
 
-Compilación: **Java 16** (`maven-compiler-plugin` release 16). Empaquetado: **WAR**.
-
----
-
-## 6. Qué incluye este respaldo en GitHub
-
-- Código fuente bajo `TiendaVideojuegos/src`
-- `pom.xml`
-- Documentación (`README.md`, este archivo, `VERSION`)
-- `.gitignore` (excluye `target/`, metadatos Eclipse, etc.)
-
-**No** se versiona el directorio `target/` (artefactos de compilación).
+Compilación: **Java 11**. Empaquetado: **WAR**.
 
 ---
 
-## 7. Limitaciones / pendientes conocidos
+## 6. Limitaciones conocidas
 
-- Credenciales de BD en `hibernate.cfg.xml` orientadas a entorno local (`root` / sin contraseña)
-- Scripts SQL de esquema no incluidos en este snapshot (la app espera BD `gamers` ya creada)
-- Sin autenticación de usuarios en la aplicación web
-- Pruebas sueltas en paquete `pruebas` (Hibernate / Log4j), no suite de tests automatizados
+- Credenciales locales (`root` / sin contraseña) en `AppConfig`
+- Broker JMS embebido, no un ActiveMQ de red
+- Sin autenticación de usuarios
+- Pruebas manuales en `pruebas`, no suite automatizada
+- `hibernate.cfg.xml` y `AppConfig` deben alinearse con el MySQL local
 
 ---
 
-## 8. Cómo reproducir el entorno
+## 7. Cómo reproducir
 
-1. Crear BD MySQL `gamers` y tablas según el modelo Hibernate.
-2. Ajustar `hibernate.cfg.xml`.
+1. MySQL con BD `gamers`.
+2. JDK 11+ y Maven.
 3. `mvn clean package` en `TiendaVideojuegos/`.
-4. Desplegar el WAR en Tomcat (u otro contenedor Servlet 4).
-5. Abrir la app y usar el menú; probar el toggle de modo oscuro.
+4. Desplegar el WAR en Tomcat 9.
+5. Pantallas habituales (`MostrarVideojuegos.do`, etc.) y `GET /api/ofertas`.
 
 ---
 
-*Documento generado para el respaldo GitHub de la versión `0.1.0-20260815T175153Z`.*
+*Checkpoint `0.4.0-20261205T173424Z` — sprints 1 y 1.1.*
